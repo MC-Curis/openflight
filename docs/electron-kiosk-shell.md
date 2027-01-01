@@ -39,7 +39,7 @@ switches from Chromium to Electron, browser-local `localStorage` looks empty:
 
 | Data | Storage | Survives the switch? |
 |---|---|---|
-| Profiles and shot logs | Server (`~/.config/openflight/profiles.json`, session JSONL) | Yes |
+| Profiles, shot logs, and shot history | Server (`~/.config/openflight/profiles.json`, session JSONL, `shot_history.db`) | Yes |
 | Units, theme, language, pinned Live metric | Chromium `localStorage` | No — re-set in the footer / Live grid |
 | Validation annotations (comparator device, speed, notes) | `localStorage` key `openflight-validation-entries` | No |
 

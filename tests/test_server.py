@@ -3079,6 +3079,8 @@ class TestOnShotDetected:
 
     @staticmethod
     def _assert_finalization_coordinator_empty():
+        # The last shot is logged and shown before it is saved to the history.
+        _wait_for_shot_finalization_idle()
         with server_module._shot_finalization_lock:
             assert not server_module._shot_finalization_order
             assert not server_module._shot_finalization_registered
@@ -3251,7 +3253,11 @@ class TestOnShotDetected:
         worker_targets[0]()
         self._wait_for_finalization_coordinator_idle()
 
-        assert [event for event, _payload in emitted] == ["shot", "shot_update"]
+        assert [event for event, _payload in emitted] == [
+            "shot",
+            "shot_update",
+            "shot_history_changed",
+        ]
         assert emitted[0][1]["pending"] == {"camera": True}
 
     def test_worker_start_failure_keeps_ops_result_usable(self, monkeypatch):
@@ -3274,6 +3280,7 @@ class TestOnShotDetected:
             "shot",
             "shot_update",
             "shot_update",
+            "shot_history_changed",
         ]
         assert emitted[1][1]["pending"] == {}
         assert emitted[1][1]["enrichment"] == {
@@ -3312,7 +3319,11 @@ class TestOnShotDetected:
         self._wait_for_finalization_coordinator_idle()
 
         assert enrichment_calls == [shot.timestamp]
-        assert [event for event, _payload in emitted] == ["shot", "shot_update"]
+        assert [event for event, _payload in emitted] == [
+            "shot",
+            "shot_update",
+            "shot_history_changed",
+        ]
         self._assert_finalized_once(emitted, session_log)
 
     def test_ordered_finalizer_failure_does_not_strand_later_shot(self, monkeypatch):

@@ -63,6 +63,7 @@ from .power import SUPPORTED_BATTERY_PROVIDERS, PowerMonitor, PowerStatus
 from .profiles import ProfileStore
 from .rolling_buffer.monitor import estimate_carry_with_spin, get_optimal_spin_for_ball_speed
 from .session_logger import get_session_logger, init_session_logger, log_session_error
+from .shot_history import IN_MEMORY, ShotHistoryStore
 from .shot_stream import SSE_MIMETYPE, ShotStreamBroker, ShotStreamFull
 from .sim import (
     IncompleteShotError,
@@ -112,6 +113,18 @@ def get_profile_store() -> ProfileStore:
     if profile_store is None:
         profile_store = ProfileStore()
     return profile_store
+
+
+# Created lazily for the same reason as the profile store.
+shot_history: Optional[ShotHistoryStore] = None
+
+
+def get_shot_history() -> ShotHistoryStore:
+    """Saved shots of every session. Mock shots stay in memory, off the real file."""
+    global shot_history  # pylint: disable=global-statement
+    if shot_history is None:
+        shot_history = ShotHistoryStore(IN_MEMORY if mock_mode else None)
+    return shot_history
 
 
 TRAINING_IMPLEMENT_LABELS = {
@@ -1217,6 +1230,13 @@ def api_club_selection():
     if request.method == "GET":
         return current_club_selection()
     return apply_club_selection(request.get_json(silent=True))
+
+
+@app.route("/api/shots/history")
+def api_shot_history():
+    """Saved shots of one profile (default: the active one), from every session."""
+    profile_id = request.args.get("profile_id") or get_profile_store().get_active().id
+    return {"profile_id": profile_id, "shots": get_shot_history().list_shots(profile_id)}
 
 
 @app.route("/<path:path>")
@@ -2454,7 +2474,7 @@ def _clear_profile_rows(profile_id: str) -> None:
 
 
 def apply_clear_session(payload=None):
-    """Clear recorded rows for one profile (default: the active one)."""
+    """Clear one profile's session rows (default: the active one). Saved history is kept."""
     raw_id = _payload_dict(payload).get("profile_id")
     profile_id = str(raw_id).strip() if raw_id else get_profile_store().get_active().id
     _clear_profile_rows(profile_id)
@@ -2495,6 +2515,8 @@ def apply_delete_shot(payload):
         return {"error": "Shot not found"}, 404
 
     socketio.emit("session_state", _session_state_payload())
+    get_shot_history().delete(timestamp)
+    socketio.emit("shot_history_changed", {"timestamp": timestamp})
     # Remembered so a phone that is away now hears of it when it reconnects.
     phone_shot_cache.remember_deletion(timestamp)
     _publish_phone_event(build_shot_deleted_event(timestamp))
@@ -3960,6 +3982,15 @@ def _finalize_shot_detected(
             socketio.emit("debug_shot", debug_log_entry)
         except Exception as e:
             print(f"[WARN] Debug logging error: {e}")
+
+    # Last, because an SD card can take a while: the screen, phones, and
+    # simulators must not wait for it.
+    try:
+        if shot.mode != "mock" or mock_mode:
+            get_shot_history().record(shot.to_dict())
+            socketio.emit("shot_history_changed", {"timestamp": shot.timestamp.isoformat()})
+    except Exception as e:
+        logger.error("[SERVER] Failed to save shot to history: %s", e, exc_info=True)
 
 
 def _finish_shot_detected(

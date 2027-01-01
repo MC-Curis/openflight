@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **Spread tab and saved shot history.** Every shot is now saved by player and
+  club in `~/.config/openflight/shot_history.db`, and the new Spread tab maps
+  where they land, for today or for all sessions. Clear session keeps the saved
+  shots; deleting a shot removes it from both. Mock shots are never saved.
+  `scripts/import_shot_history.py` copies in sessions recorded before this. See
+  [Shot History & Spread](using/shot-history.md).
 - **Per-profile club visibility.** Each profile can now hide clubs it doesn't
   carry from the club picker, via a new clubs button (🏌) on its card in the
   Profiles panel. Pick which clubs show and save; the picker filters down to

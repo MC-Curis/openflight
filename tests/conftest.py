@@ -120,3 +120,13 @@ def _isolate_profile_store(tmp_path_factory, monkeypatch):
     """Keep ProfileStore() off ~/.config/openflight/profiles.json during tests."""
     roster = tmp_path_factory.mktemp("profiles") / "profiles.json"
     monkeypatch.setenv("OPENFLIGHT_PROFILES_PATH", str(roster))
+
+
+@pytest.fixture(autouse=True)
+def _isolate_shot_history(tmp_path_factory, monkeypatch):
+    """Keep shots from tests out of ~/.config/openflight/shot_history.db."""
+    history = tmp_path_factory.mktemp("shot_history") / "shot_history.db"
+    monkeypatch.setenv("OPENFLIGHT_SHOT_HISTORY_PATH", str(history))
+    server = sys.modules.get("openflight.server")
+    if server is not None:
+        monkeypatch.setattr(server, "shot_history", None)

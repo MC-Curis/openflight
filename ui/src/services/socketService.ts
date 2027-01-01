@@ -53,6 +53,8 @@ class SocketService {
       this.socket?.emit('get_radar_config');
       this.socket?.emit('get_camera_capture_settings');
       this.socket?.emit('get_profiles');
+      // Shots may have been saved while this client was away.
+      useShotStore.getState().markHistoryChanged();
     });
 
     this.socket.on('disconnect', () => {
@@ -76,6 +78,10 @@ class SocketService {
 
     this.socket.on('shot_update', (data: ShotUpdateMessage) => {
       handleShotUpdate(data);
+    });
+
+    this.socket.on('shot_history_changed', () => {
+      useShotStore.getState().markHistoryChanged();
     });
 
     // Swing-speed mode also emits a normal `shot` event, handled above, so the

@@ -58,6 +58,7 @@ export function registerHandlers(io: Server, session: MockSession): void {
       setTimeout(() => {
         const { shot, stats } = session.simulateShot();
         io.emit('shot', { shot, stats });
+        io.emit('shot_history_changed', { timestamp: shot.timestamp });
         io.emit('trigger_status', session.triggerStatus());
       }, 1400);
     });
@@ -112,6 +113,7 @@ export function registerHandlers(io: Server, session: MockSession): void {
         return;
       }
       io.emit('session_state', session.sessionStatePayload(true));
+      io.emit('shot_history_changed', { timestamp: data.timestamp });
     });
 
     socket.on('upload_cloud', () => {

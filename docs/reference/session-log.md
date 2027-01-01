@@ -95,5 +95,6 @@ For LogQL queries against shipped logs, see
 
 ## Related
 
+- [Shot history & spread](../using/shot-history.md): the shots of all sessions in one file
 - [Observability & log shipping](../using/observability.md)
 - [Cloud uploader contract](cloud-uploader-spec.md)

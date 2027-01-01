@@ -14,6 +14,10 @@ Everything after the hardware works.
     [OpenGolfSim](simulator/opengolfsim.md), [PAR-TEE](simulator/partee.md),
     E6, and Garmin.
 
+- :material-target: **[Shot history & spread](shot-history.md)**
+
+    Every shot saved by player and club, and a map of where they land.
+
 - :material-speedometer: **[Swing speed training](swing-speed.md)**
 
     Club-only mode for air swings and speed sticks. No ball strike, no sound

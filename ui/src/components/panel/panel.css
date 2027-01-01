@@ -310,7 +310,8 @@
   max-width: 64vw;
   min-width: 0;
   align-items: center;
-  gap: 1.2vw;
+  /* Seven tabs and a shot badge must fit at 800px; longer languages drag. */
+  gap: 0.3vw;
   padding: 0;
   background: transparent;
   overflow-x: auto;
@@ -327,12 +328,12 @@
   border: none;
   border-radius: 0;
   background: transparent;
-  padding: 0 0.4vw;
+  padding: 0 0.6vw;
   min-height: 44px;
   gap: 0.6vw;
   font-weight: 600;
   font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--color-text);
 }
 
@@ -1774,4 +1775,214 @@
     width: min(28rem, calc(100% - 32px));
     padding: 1.25rem 1rem 1rem;
   }
+}
+
+/* ----------------------------------------------------------- spread panel -- */
+
+.spread-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+}
+
+.spread-panel__period {
+  min-width: 11rem;
+}
+
+.spread-panel__empty {
+  flex: 1;
+}
+
+.spread-panel__overview {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 1px;
+  overflow-x: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-border);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.spread-panel__overview::-webkit-scrollbar {
+  display: none;
+}
+
+.spread-panel__club {
+  /* Five and a half fit at 800px, so a cut-off map shows there is more. */
+  flex: 1 0 7.6rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 0.5rem 0.4rem 0.25rem;
+  border: none;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.spread-panel__club-name {
+  padding-left: 0.35rem;
+  font-weight: 700;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.spread-panel__club-carry {
+  padding-left: 0.35rem;
+  font-weight: 600;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+}
+
+.spread-panel__detail {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  gap: 1px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-border);
+}
+
+.spread-panel__numbers {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+}
+
+.spread-panel__numbers .metric-card {
+  min-height: 0;
+  padding: 0 0.9rem;
+  grid-template-rows: 1fr auto auto 1fr;
+  grid-template-columns: 100%;
+  gap: 0.15rem;
+}
+
+/* No captions here, and no room to reserve for them at 400px high. */
+.spread-panel__numbers .metric-card__meta {
+  display: none;
+}
+
+.spread-panel__numbers .metric-card__value {
+  font-weight: 700;
+  font-size: clamp(1.1rem, 6vh, 1.9rem);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.spread-panel__strip {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  min-height: 2.1rem;
+  box-sizing: border-box;
+  padding: 0.3rem 26px;
+  border-top: 1px solid var(--color-border);
+  font-weight: 500;
+  font-size: 0.6875rem;
+  color: var(--color-text-muted);
+}
+
+.spread-panel__strip--shot {
+  font-size: 0.875rem;
+  color: var(--color-text);
+}
+
+.spread-panel__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.spread-panel__key::before {
+  content: '';
+  box-sizing: border-box;
+  width: 0.6rem;
+  height: 0.6rem;
+  border: 2px solid var(--color-text-muted);
+  border-radius: 50%;
+}
+
+.spread-panel__key--today::before {
+  border: 1px solid var(--color-text);
+  background: var(--color-accent-block);
+}
+
+.spread-panel__key--unmeasured::before {
+  width: 0.9rem;
+  height: 0;
+  border: none;
+  border-top: 2px solid var(--color-text-muted);
+  border-radius: 0;
+}
+
+.dispersion-map {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.dispersion-map__svg {
+  display: block;
+}
+
+.dispersion-map__grid {
+  stroke: var(--color-border-soft);
+}
+
+.dispersion-map__tick {
+  font-weight: 500;
+  font-size: 0.625rem;
+  fill: var(--color-text-muted);
+}
+
+.dispersion-map__target {
+  stroke: var(--color-text-muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.dispersion-map__dot {
+  fill: var(--color-surface);
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+}
+
+.dispersion-map__dot--today {
+  fill: var(--color-accent-block);
+  stroke: var(--color-text);
+  stroke-width: 1;
+}
+
+.dispersion-map__unmeasured {
+  stroke: var(--color-text-muted);
+  stroke-width: 2;
+}
+
+.dispersion-map__unmeasured--today {
+  stroke: var(--color-accent);
+}
+
+.dispersion-map__center {
+  fill: none;
+  stroke: var(--color-text);
+  stroke-width: 2.5;
+}
+
+.dispersion-map__selected {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2.5;
 }

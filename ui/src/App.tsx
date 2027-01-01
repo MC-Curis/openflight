@@ -29,6 +29,7 @@ import {
   PanelAction,
   PickerOverlay,
   ShotsPanel,
+  SpreadPanel,
   StatsPanel,
   clubSections,
   filterSectionsByEnabledClubs,
@@ -401,6 +402,9 @@ function AppContent() {
             profileName={activeProfileName}
             headerAction={clearSessionAction}
           />
+        )}
+        {currentView === 'spread' && (
+          <SpreadPanel activeClub={selectedClub} profileId={activeProfileId} profileName={activeProfileName} />
         )}
         {currentView === 'shots' && (
           <ShotsPanel

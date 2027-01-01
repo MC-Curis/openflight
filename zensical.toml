@@ -63,6 +63,7 @@ nav = [
     "using/index.md",
     "using/running.md",
     "using/display.md",
+    "using/shot-history.md",
     "using/swing-speed.md",
     { "Simulator connectors" = [
       "using/simulator/index.md",

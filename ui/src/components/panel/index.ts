@@ -18,6 +18,7 @@ export { ClubVisibilityDialog } from './ClubVisibilityDialog';
 export { ClearSessionDialog } from './ClearSessionDialog';
 export { SimulateBubble } from './SimulateBubble';
 export { StatsPanel } from './StatsPanel';
+export { SpreadPanel } from './SpreadPanel';
 export { ShotsPanel } from './ShotsPanel';
 export { CameraPanel } from './CameraPanel';
 export { PANEL_VIEWS, type PanelView } from './views';

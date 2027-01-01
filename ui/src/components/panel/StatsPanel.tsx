@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Shot } from '../../types/shot';
 import {
   computeStats,
@@ -7,11 +7,11 @@ import {
   getUniqueClubs,
   isSwingSpeedShot,
 } from '../../types/shot';
-import { useDragScroll } from '../../hooks/useDragScroll';
 import { useUnitPreference } from '../../state/useUnitPreference';
 import { useI18n } from '../../i18n/useI18n';
 import { formatDistance, formatSpeed, getDistanceUnit, getSpeedUnit } from '../../utils/units';
 import { MetricCard } from '../ui/MetricCard';
+import { ClubFilterChips } from './ClubFilterChips';
 import { PanelHeader } from './PanelHeader';
 
 interface StatsPanelProps {
@@ -42,8 +42,6 @@ export function StatsPanel({ shots, activeClub, profileId, profileName, headerAc
   const [selectedClub, setSelectedClub] = useState<string | null>(hasShotsForActiveClub ? activeClub : null);
   const [prevActiveClub, setPrevActiveClub] = useState(activeClub);
   const [prevProfileId, setPrevProfileId] = useState(profileId);
-  const chipRef = useRef<HTMLDivElement>(null);
-  const chipScroll = useDragScroll(chipRef, 'x');
 
   // Update state during render when the prop changes, rather than in an effect.
   if (activeClub !== prevActiveClub || profileId !== prevProfileId) {
@@ -56,14 +54,14 @@ export function StatsPanel({ shots, activeClub, profileId, profileName, headerAc
   const speedUnit = getSpeedUnit(unitSystem);
   const distanceUnit = getDistanceUnit(unitSystem);
 
-  const availableClubs = useMemo(() => getUniqueClubs(profileShots), [profileShots]);
-  const clubCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
-    for (const shot of profileShots) {
-      counts[shot.club] = (counts[shot.club] ?? 0) + 1;
-    }
-    return counts;
-  }, [profileShots]);
+  const clubCounts = useMemo(
+    () =>
+      getUniqueClubs(profileShots).map((club) => ({
+        id: club,
+        count: profileShots.filter((shot) => shot.club === club).length,
+      })),
+    [profileShots]
+  );
 
   const filteredShots = useMemo(
     () => (selectedClub === null ? profileShots : profileShots.filter((shot) => shot.club === selectedClub)),
@@ -133,37 +131,13 @@ export function StatsPanel({ shots, activeClub, profileId, profileName, headerAc
     ];
   }, [isSwingSpeedSession, stats, swingStats, unitSystem, speedUnit, distanceUnit, t]);
 
-  const clubFilters = (
-    <div className="stats-panel__chips" role="group" aria-label={t('stats.filterByClub')}>
-      <button
-        type="button"
-        className={`panel-chip${selectedClub === null ? ' panel-chip--active' : ''}`}
-        aria-pressed={selectedClub === null}
-        onClick={() => setSelectedClub(null)}
-      >
-        {t('stats.all', { count: profileShots.length })}
-      </button>
-      <div className="panel-chips stats-panel__chip-scroll" ref={chipRef} {...chipScroll}>
-        {availableClubs.map((club) => (
-          <button
-            key={club}
-            type="button"
-            className={`panel-chip${selectedClub === club ? ' panel-chip--active' : ''}`}
-            aria-pressed={selectedClub === club}
-            onClick={() => setSelectedClub(club)}
-          >
-            {club.toUpperCase()} ({clubCounts[club] ?? 0})
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-
   return (
     <div className="panel">
       <PanelHeader title={t('nav.stats')} subtitle={profileName} actions={headerAction} />
       <div className="panel__body stats-panel">
-        {profileShots.length > 0 ? clubFilters : null}
+        {profileShots.length > 0 ? (
+          <ClubFilterChips clubs={clubCounts} selected={selectedClub} onSelect={setSelectedClub} />
+        ) : null}
         {profileShots.length === 0 ? (
           <div className="panel__body--empty">
             <span className="panel__empty-title">{t('stats.noShots')}</span>

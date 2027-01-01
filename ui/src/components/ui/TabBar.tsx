@@ -1,4 +1,5 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, type ReactNode } from 'react';
+import { useDragScroll } from '../../hooks/useDragScroll';
 import './TabBar.css';
 
 export function TabBar<T extends string>({
@@ -24,8 +25,11 @@ export function TabBar<T extends string>({
   /** Hairline (or other) separator rendered between items. */
   separator?: ReactNode;
 }) {
+  const navRef = useRef<HTMLElement>(null);
+  const dragScroll = useDragScroll(navRef, 'x');
+
   return (
-    <nav className={className ? `nav ${className}` : 'nav'} aria-label={ariaLabel}>
+    <nav className={className ? `nav ${className}` : 'nav'} aria-label={ariaLabel} ref={navRef} {...dragScroll}>
       {options.map((option, index) => {
         const active = option.id === value;
         const classes = ['nav__button'];

@@ -14,12 +14,15 @@ interface ShotState {
   shotProcessingPhase: ShotProcessingPhase | null;
   shotProcessingShotTimestamp: string | null;
   shotVersion: number;
+  /** Goes up when the server's saved shots changed, so a view of them reloads. */
+  historyVersion: number;
   startShotProcessing: (phase: ShotProcessingPhase, shotTimestamp?: string) => void;
   finishShotProcessing: () => void;
   addShot: (shot: Shot) => void;
   updateShot: (shot: Shot) => void;
   setShots: (shots: Shot[]) => void;
   clearShots: () => void;
+  markHistoryChanged: () => void;
 }
 
 export const useShotStore = create<ShotState>((set) => {
@@ -39,6 +42,8 @@ export const useShotStore = create<ShotState>((set) => {
     shotProcessingPhase: null,
     shotProcessingShotTimestamp: null,
     shotVersion: 0,
+    historyVersion: 0,
+    markHistoryChanged: () => set((state) => ({ historyVersion: state.historyVersion + 1 })),
     startShotProcessing: (shotProcessingPhase, shotProcessingShotTimestamp) => {
       if (processingTimerRef) clearTimeout(processingTimerRef);
       set({ shotProcessingPhase, shotProcessingShotTimestamp: shotProcessingShotTimestamp ?? null });

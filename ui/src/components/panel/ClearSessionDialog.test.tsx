@@ -12,7 +12,9 @@ describe('ClearSessionDialog', () => {
     expect(html).toContain('aria-modal="true"');
     expect(html).toContain('id="clear-session-title"');
     expect(html).toContain('Clear Alex&#x27;s session?');
-    expect(html).toContain('This removes Alex&#x27;s shots. Other profiles are kept.');
+    expect(html).toContain(
+      'This removes Alex&#x27;s shots from this session. Saved history and other profiles are kept.'
+    );
     expect(html).toContain('>Clear session<');
     expect(html).toContain('>Cancel<');
     expect(html).toContain('clear-session-modal');

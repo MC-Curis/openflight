@@ -41,6 +41,13 @@ app.get('/api/camera/replays/:replayId/video', (_req, res) => {
   res.status(200).type('video/mp4').send(MOCK_REPLAY_MP4);
 });
 
+const session = new MockSession();
+
+app.get('/api/shots/history', (req, res) => {
+  const profileId = String(req.query.profile_id ?? session.activeProfile.id);
+  res.json({ profile_id: profileId, shots: session.shotHistory(profileId) });
+});
+
 app.get('/health', (_req, res) => {
   res.json({ ok: true, mock: true });
 });
@@ -49,8 +56,6 @@ const httpServer = createServer(app);
 const io = new Server(httpServer, {
   cors: { origin: '*' },
 });
-
-const session = new MockSession();
 registerHandlers(io, session);
 
 httpServer.listen(PORT, () => {

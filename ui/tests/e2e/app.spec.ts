@@ -279,7 +279,7 @@ test('confirms before clearing and only removes that profile, then returns to Li
 
   const dialog = page.getByRole('dialog', { name: "Clear Alex's session?" });
   await expect(dialog).toBeVisible();
-  await expect(dialog).toContainText("This removes Alex's shots. Other profiles are kept.");
+  await expect(dialog).toContainText("This removes Alex's shots from this session. Saved history and other profiles are kept.");
 
   await dialog.getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog).toHaveCount(0);

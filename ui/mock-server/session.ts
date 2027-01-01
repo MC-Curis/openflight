@@ -5,6 +5,7 @@
 import type { SessionStats, Shot, TriggerStatus } from '../src/types/shot.js';
 import type { RadarConfig } from '../src/types/socket.js';
 import type { Profile } from '../src/types/profile.js';
+import type { HistoryShot } from '../src/utils/dispersion.js';
 import { generateShot } from './shotGenerator.js';
 
 function mean(values: number[]): number {
@@ -174,6 +175,19 @@ export class MockSession {
 
   clear(): void {
     this.shots = [];
+  }
+
+  /** What `/api/shots/history` serves. The mock keeps no shots of earlier sessions. */
+  shotHistory(profileId: string): HistoryShot[] {
+    return this.shots
+      .filter((shot) => shot.profile_id === profileId)
+      .map((shot) => ({
+        timestamp: shot.timestamp,
+        club: shot.club,
+        ball_speed_mph: shot.ball_speed_mph,
+        carry_yards: shot.carry_spin_adjusted ?? shot.estimated_carry_yards,
+        direction_deg: shot.launch_angle_horizontal,
+      }));
   }
 
   deleteShot(timestamp: string | undefined): boolean {
