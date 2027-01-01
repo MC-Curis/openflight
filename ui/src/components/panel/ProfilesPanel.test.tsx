@@ -28,6 +28,7 @@ function render(overrides: Partial<Parameters<typeof ProfilesPanel>[0]> = {}) {
         onSelectProfile={() => {}}
         onRenameProfile={() => {}}
         onManageClubs={() => {}}
+        onSetLeftHanded={() => {}}
         onRemoveProfile={() => {}}
         {...overrides}
       />
@@ -52,6 +53,14 @@ describe('ProfilesPanel', () => {
 
     expect(homeCard).toContain('aria-pressed="true"');
     expect(rangeCard).toContain('aria-pressed="false"');
+  });
+
+  it('marks only left-handed profiles as left-handed', () => {
+    const lefty = { ...profile('aaa', 'Home'), settings: { left_handed: true } };
+    const html = render({ profiles: [lefty, profile('bbb', 'Range')] });
+
+    expect(html).toMatch(/aria-label="Left-handed: Home" aria-pressed="true"[^>]*>LH</);
+    expect(html).toMatch(/aria-label="Left-handed: Range" aria-pressed="false"[^>]*>RH</);
   });
 
   it('hides remove on the active profile, shows it on an empty inactive one', () => {

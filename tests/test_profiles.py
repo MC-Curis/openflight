@@ -305,6 +305,25 @@ class TestSettings:
         assert store.list()[-1].settings == {"altitude_m": 120}
 
 
+class TestSetLeftHanded:
+    def test_survives_a_reload_and_can_be_cleared(self, store_path):
+        store = ProfileStore(store_path)
+        profile_id = store.get_active().id
+
+        assert store.set_left_handed(profile_id, True) is True
+        assert ProfileStore(store_path).get_active().settings["left_handed"] is True
+
+        assert store.set_left_handed(profile_id, False) is True
+        assert "left_handed" not in ProfileStore(store_path).get_active().settings
+
+    def test_rejects_unknown_profile_and_non_bool(self, store_path):
+        store = ProfileStore(store_path)
+
+        assert store.set_left_handed("ghost", True) is False
+        assert store.set_left_handed(store.get_active().id, "yes") is False
+        assert store.get_active().settings == {}
+
+
 class TestSetEnabledClubs:
     """Per-profile club visibility for the picker. Absent/empty means unfiltered."""
 

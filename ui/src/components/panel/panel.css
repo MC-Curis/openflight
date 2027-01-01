@@ -811,6 +811,7 @@
 
 .profiles-panel__rename,
 .profiles-panel__clubs,
+.profiles-panel__hand,
 .profiles-panel__remove {
   width: 44px;
   height: 44px;
@@ -828,7 +829,10 @@
 .profiles-panel__rename:hover,
 .profiles-panel__rename:active,
 .profiles-panel__clubs:hover,
-.profiles-panel__clubs:active {
+.profiles-panel__clubs:active,
+.profiles-panel__hand:hover,
+.profiles-panel__hand:active,
+.profiles-panel__hand--left {
   color: var(--color-text);
 }
 

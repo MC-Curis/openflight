@@ -49,7 +49,8 @@ the geometric target-line correction used by the experimental club-path fit.
 
 Club path is the horizontal direction the club head travels through impact,
 measured from the six pre-impact frames the firmware retains. Positive is
-in-to-out, negative out-to-in, following TrackMan. **Right-handed only.**
+right of the target line, negative left, for every golfer, following TrackMan.
+For a right-hander positive is in-to-out; for a left-hander it is out-to-in.
 
 Measured on a first-principles fixture across ±12°, absolute error grows with
 angle rather than staying flat: 0.034° at 4°, 0.092° at 8°, and 0.297° at

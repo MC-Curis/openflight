@@ -367,6 +367,7 @@ function AppContent() {
                 shots={shots}
                 profileId={activeProfileId}
                 profileName={activeProfileName}
+                leftHanded={profiles.find((profile) => profile.id === activeProfileId)?.settings.left_handed === true}
                 clubLabel={activeImplementLabel}
                 activeTrainingImplement={isSwingSpeedMode ? selectedTrainingImplement : undefined}
                 selectedMetricId={heroMetricId}
@@ -387,6 +388,7 @@ function AppContent() {
             onSelectProfile={handleSelectProfile}
             onRenameProfile={openRenameProfile}
             onManageClubs={setClubDialogTarget}
+            onSetLeftHanded={(profileId, leftHanded) => socketService.setProfileLeftHanded(profileId, leftHanded)}
             onRemoveProfile={handleRemoveProfile}
             headerAction={addProfileAction}
           />

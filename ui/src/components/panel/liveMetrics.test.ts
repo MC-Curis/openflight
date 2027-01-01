@@ -150,6 +150,15 @@ describe('buildLiveMetrics', () => {
     expect(byId(straight, 'spin_axis').subtext).toBe('Straight');
   });
 
+  it('swaps fade and draw for a left-handed golfer and keeps every number', () => {
+    const shape = (spin_axis_deg: number) =>
+      byId(buildLiveMetrics(makeShot({ spin_axis_deg }), 'imperial', emptySwingStats, true), 'spin_axis');
+
+    expect(shape(3.4)).toMatchObject({ value: '+3.4', subtext: 'Draw' });
+    expect(shape(-4)).toMatchObject({ value: '-4.0', subtext: 'Fade' });
+    expect(shape(0.5).subtext).toBe('Straight');
+  });
+
   it('maps launch-angle confidence onto the dot scale', () => {
     const high = buildLiveMetrics(makeShot({ launch_angle_confidence: 0.9 }), 'imperial', emptySwingStats);
     const medium = buildLiveMetrics(makeShot({ launch_angle_confidence: 0.5 }), 'imperial', emptySwingStats);

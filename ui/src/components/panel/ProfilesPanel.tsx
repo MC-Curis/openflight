@@ -14,6 +14,7 @@ interface ProfilesPanelProps {
   onSelectProfile: (profileId: string) => void;
   onRenameProfile: (profile: Profile) => void;
   onManageClubs: (profile: Profile) => void;
+  onSetLeftHanded: (profileId: string, leftHanded: boolean) => void;
   onRemoveProfile: (profileId: string) => void;
   /** Pinned header control, e.g. Add profile. */
   headerAction?: ReactNode;
@@ -45,6 +46,7 @@ export function ProfilesPanel({
   onSelectProfile,
   onRenameProfile,
   onManageClubs,
+  onSetLeftHanded,
   onRemoveProfile,
   headerAction,
 }: ProfilesPanelProps) {
@@ -82,6 +84,7 @@ export function ProfilesPanel({
         ) : (
           profiles.map((profile) => {
             const selected = profile.id === activeProfileId;
+            const leftHanded = profile.settings.left_handed === true;
             const count = shotCounts[profile.id] ?? 0;
             const shotLabel = t(count === 1 ? 'profiles.shot' : 'profiles.shots', { count });
 
@@ -112,6 +115,15 @@ export function ProfilesPanel({
                     onClick={() => onManageClubs(profile)}
                   >
                     <ClubsIcon />
+                  </button>
+                  <button
+                    type="button"
+                    className={`profiles-panel__hand${leftHanded ? ' profiles-panel__hand--left' : ''}`}
+                    aria-label={t('menu.leftHandedNamed', { name: profile.name })}
+                    aria-pressed={leftHanded}
+                    onClick={() => onSetLeftHanded(profile.id, !leftHanded)}
+                  >
+                    {t(leftHanded ? 'profiles.leftHand' : 'profiles.rightHand')}
                   </button>
                   {canRemove && !selected && count === 0 ? (
                     <button

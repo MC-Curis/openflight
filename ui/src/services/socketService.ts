@@ -214,6 +214,10 @@ class SocketService {
     this.socket?.emit('remove_profile', { profile_id: profileId });
   }
 
+  setProfileLeftHanded(profileId: string, leftHanded: boolean) {
+    this.socket?.emit('set_profile_left_handed', { profile_id: profileId, left_handed: leftHanded });
+  }
+
   setProfileClubs(profileId: string, clubIds: string[]) {
     this.socket?.emit('set_profile_clubs', { profile_id: profileId, clubs: clubIds });
   }

@@ -212,6 +212,22 @@ class ProfileStore:
         self.save()
         return True
 
+    def set_left_handed(self, profile_id: Any, left_handed: Any) -> bool:
+        """Mark a profile as left-handed or not. Refused for an unknown id."""
+        if not isinstance(left_handed, bool):
+            return False
+
+        with self._lock:
+            profile = self._find(profile_id)
+            if profile is None:
+                return False
+            if left_handed:
+                profile.settings["left_handed"] = True
+            else:
+                profile.settings.pop("left_handed", None)
+        self.save()
+        return True
+
     # -- persistence ---------------------------------------------------
 
     def save(self) -> None:

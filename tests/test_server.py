@@ -2518,6 +2518,16 @@ class TestProfileSocketHandlers:
         profile_entry = next(p for p in snapshot["profiles"] if p["id"] == added.id)
         assert profile_entry["settings"]["enabled_clubs"] == ["driver", "7-iron"]
 
+    def test_set_profile_left_handed_broadcasts_setting(self, store, emitted):
+        added = store.add("Lefty")
+
+        server_module.handle_set_profile_left_handed({"profile_id": added.id, "left_handed": True})
+
+        entry = next(
+            p for p in self._last_snapshot(emitted)["profiles"] if p["id"] == added.id
+        )
+        assert entry["settings"]["left_handed"] is True
+
     def test_set_profile_clubs_with_unknown_id_broadcasts_unchanged_snapshot(self, store, emitted):
         server_module.handle_get_profiles()
         before = self._last_snapshot(emitted)["profiles"]

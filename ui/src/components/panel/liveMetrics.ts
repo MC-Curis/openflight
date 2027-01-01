@@ -54,10 +54,11 @@ function launchAngleQuality(confidence: number | null): SpinQuality | null {
   return 'low';
 }
 
-function shotShape(spinAxisDeg: number | null): string | undefined {
+/** Positive spin axis curves right of target: a right-hander's fade, a left-hander's draw. */
+function shotShape(spinAxisDeg: number | null, leftHanded: boolean): string | undefined {
   if (spinAxisDeg === null) return undefined;
-  if (spinAxisDeg > 2) return t('shape.fade');
-  if (spinAxisDeg < -2) return t('shape.draw');
+  if (spinAxisDeg > 2) return leftHanded ? t('shape.draw') : t('shape.fade');
+  if (spinAxisDeg < -2) return leftHanded ? t('shape.fade') : t('shape.draw');
   return t('shape.straight');
 }
 
@@ -70,7 +71,7 @@ function experimentalStatus(status: string | null | undefined): string {
   return status.replace(/^rejected_/, 'rejected: ').replaceAll('_', ' ');
 }
 
-function buildBallStrikeMetrics(shot: Shot, unitSystem: UnitSystem): LiveMetric[] {
+function buildBallStrikeMetrics(shot: Shot, unitSystem: UnitSystem, leftHanded: boolean): LiveMetric[] {
   const speedUnit = getSpeedUnit(unitSystem);
   const carry = shot.carry_spin_adjusted ?? shot.estimated_carry_yards;
   const angleConfidence = launchAngleQuality(shot.launch_angle_confidence);
@@ -157,7 +158,7 @@ function buildBallStrikeMetrics(shot: Shot, unitSystem: UnitSystem): LiveMetric[
       label: t('metric.spinAxis'),
       value: formatOptionalAngle(shot.spin_axis_deg, true),
       unit: angleUnit(shot.spin_axis_deg),
-      subtext: shotShape(shot.spin_axis_deg),
+      subtext: shotShape(shot.spin_axis_deg, leftHanded),
     },
     {
       id: 'club_path',
@@ -252,10 +253,15 @@ function buildSwingSpeedMetrics(shot: Shot, stats: SwingSpeedStats, unitSystem: 
  * one; the two sets share no ids, so a selected-metric choice never leaks across
  * modes.
  */
-export function buildLiveMetrics(shot: Shot, unitSystem: UnitSystem, swingStats: SwingSpeedStats): LiveMetric[] {
+export function buildLiveMetrics(
+  shot: Shot,
+  unitSystem: UnitSystem,
+  swingStats: SwingSpeedStats,
+  leftHanded = false
+): LiveMetric[] {
   return isSwingSpeedShot(shot)
     ? buildSwingSpeedMetrics(shot, swingStats, unitSystem)
-    : buildBallStrikeMetrics(shot, unitSystem);
+    : buildBallStrikeMetrics(shot, unitSystem, leftHanded);
 }
 
 /**

@@ -2371,6 +2371,14 @@ def handle_set_profile_clubs(data=None):
     _emit_profiles()
 
 
+@socketio.on("set_profile_left_handed")
+def handle_set_profile_left_handed(data=None):
+    """Set whether a profile is left-handed. Only shot-shape names depend on it."""
+    payload = _payload_dict(data)
+    get_profile_store().set_left_handed(payload.get("profile_id"), payload.get("left_handed"))
+    _emit_profiles()
+
+
 @socketio.on("remove_profile")
 def handle_remove_profile(data=None):
     """Delete a profile. Refused for the active, the last, or one with session rows."""

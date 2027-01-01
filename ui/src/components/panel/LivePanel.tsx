@@ -13,6 +13,8 @@ interface LivePanelProps {
   shots: Shot[];
   profileId: string;
   profileName: string;
+  /** Names the shot shape (fade/draw) from the golfer's side. */
+  leftHanded?: boolean;
   clubLabel: string;
   /** Undefined outside swing-speed mode. Scopes the swing stats to one implement. */
   activeTrainingImplement?: string;
@@ -34,6 +36,7 @@ export function LivePanel({
   shots,
   profileId,
   profileName,
+  leftHanded = false,
   clubLabel,
   activeTrainingImplement,
   selectedMetricId = null,
@@ -53,11 +56,13 @@ export function LivePanel({
   );
   const metrics = useMemo(
     () =>
-      displayedShot ? pinSelectedMetric(buildLiveMetrics(displayedShot, unitSystem, swingStats), selectedMetricId) : [],
+      displayedShot
+        ? pinSelectedMetric(buildLiveMetrics(displayedShot, unitSystem, swingStats, leftHanded), selectedMetricId)
+        : [],
     // locale is not read in the factory; t() is a stable import. Without it,
     // changing language would keep stale metric labels.
     // eslint-disable-next-line react-hooks/exhaustive-deps -- see above
-    [displayedShot, unitSystem, swingStats, selectedMetricId, locale]
+    [displayedShot, unitSystem, swingStats, leftHanded, selectedMetricId, locale]
   );
   const selected = metrics[0] ?? null;
   const gridRef = useSharedFitFontSize(
