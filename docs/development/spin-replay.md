@@ -185,3 +185,17 @@ The two failure buckets are both visible in the per-shot CSV:
 - TrackMan US8845442 / EP1698380, FlightScope US9868044, Liu 2017
   ("A Micro-Doppler Modulation of Spin Projectile on CW Radar") — the
   sideband physics and harmonic-ambiguity math
+
+## Sticker balls
+
+`scripts/analysis/sticker_spin.py` reads spin from a ball that carries one
+metallic sticker. It ignores the slow floor-bounce wobble and looks for the
+wide echo that the sticker makes once per turn.
+
+```bash
+uv run --no-sync python scripts/analysis/sticker_spin.py SESSION.jsonl --first 1 --last 10
+```
+
+It is offline only. So far it is checked only with simulated sticker echoes
+added to real no-sticker captures. It still needs real sticker shots, and then
+shots next to a reference monitor.
